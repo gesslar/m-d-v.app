@@ -1,5 +1,5 @@
 /*
- * The page is styled the way mdv styles a document: the colors are the active
+ * The page is styled the way mdv styles a document: the colours are the active
  * theme's own (ThemeStyles.astro), and the structure follows mdv's
  * content.qss.template: thin headings with a ruled h1, dotted table rows,
  * square code frames, a left bar on quotes.

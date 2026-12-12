@@ -10,7 +10,7 @@ import {REPO, STORE} from "../lib/mdv"
 const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
 
 const features = [
-  ["Standard Markdown", "CommonMark and GitHub-flavored, with tables, task lists and strikethrough."],
+  ["Standard Markdown", "CommonMark and GitHub-flavoured, with tables, task lists, and strikethrough."],
   ["Readable code", "Highlighted for its language, with a button to copy the whole block."],
   ["Always current", "When the file changes on disk, mdv shows the new version."],
   ["Pictures", "Images saved alongside your document appear in place."],
@@ -31,12 +31,12 @@ const shortcuts = [
 ---
 <Page
   title="mdv: a fast, minimal desktop Markdown viewer"
-  description="Open a Markdown file and read it. mdv is a free desktop viewer for Windows, macOS and Linux, with tabs, splits, syntax highlighting and themes."
+  description="Open a Markdown file and read it. mdv is a free desktop viewer for Windows, macOS, and Linux, with tabs, splits, syntax highlighting, and themes."
 >
   <section class="hero wrap">
     <div class="pitch">
       <h1>Open a Markdown&nbsp;file. <span>Read it.</span></h1>
-      <p class="lead">mdv turns notes, READMEs and any other <code>.md</code> file into a clean, comfortable page. It's a small, fast app for Windows, macOS and Linux.</p>
+      <p class="lead">mdv turns notes, READMEs, and any other <code>.md</code> file into a clean, comfortable page. It's a small, fast app for Windows, macOS, and Linux.</p>
       <p class="actions">
         <a
           class="button"
@@ -52,7 +52,7 @@ const shortcuts = [
     <div class="stage">
       <Shot
         name="wide"
-        alt="mdv showing a packing list: a heading, task list, table, quote and highlighted code, with two files open in tabs"
+        alt="mdv showing a packing list: a heading, task list, table, quote, and highlighted code, with two files open in tabs"
         sizes="(max-width: 64rem) 100vw, 46rem"
       />
       <ThemePicker />
@@ -120,7 +120,7 @@ const shortcuts = [
     <div class="system" id="macos">
       <h3>macOS</h3>
       <div>
-        <p><a href={dmg}>Download the disk image</a>, open it and drag mdv to Applications. It's notarized by Apple, so it opens like any other app.</p>
+        <p><a href={dmg}>Download the disk image</a>, open it, and drag mdv to Applications. It's notarized by Apple, so it opens like any other app.</p>
         <p>Needs Apple Silicon and macOS 13 or newer.</p>
       </div>
     </div>
@@ -138,7 +138,7 @@ const shortcuts = [
         <Command code={"curl -fsSL https://deb.gesslar.dev/yes-daddy | sudo bash\nsudo apt install -y mdv"} />
 
         <h4>AppImage, on any x86_64 distribution</h4>
-        <p><a href={appimage}>Download the AppImage</a>, make it executable and run it. There's nothing else to install.</p>
+        <p><a href={appimage}>Download the AppImage</a>, make it executable, and run it. There's nothing else to install.</p>
 
         <p>To verify a download, packages are signed with <a href="https://github.com/gesslar/Maint/blob/main/keys/gesslar.dev.asc">this key</a>, fingerprint <code>CB2E 0395 9ADC 73D7 54EB A1E4 50B7 A915 731D 8FD4</code>.</p>
       </div>

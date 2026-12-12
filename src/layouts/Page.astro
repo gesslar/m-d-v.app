@@ -15,7 +15,7 @@ const {title, description} = Astro.props
 const url = new URL(Astro.url.pathname, Astro.site)
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,6 +24,7 @@ const url = new URL(Astro.url.pathname, Astro.site)
     <link rel="canonical" href={url} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_CA" />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -44,7 +45,7 @@ const url = new URL(Astro.url.pathname, Astro.site)
     </header>
     <main id="main"><slot /></main>
     <footer class="wrap">
-      <p>mdv is made by <a href="https://github.com/gesslar">gesslar</a> and free under the <a href={`${REPO}/blob/main/LICENSE.txt`}>0BSD license</a>.</p>
+      <p>mdv is made by <a href="https://github.com/gesslar">gesslar</a> and free under the <a href={`${REPO}/blob/main/LICENSE.txt`}>0BSD licence</a>.</p>
       <p><a href={`${REPO}/issues`}>Report a problem</a></p>
     </footer>
   </body>
