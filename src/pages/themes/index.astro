@@ -1,0 +1,95 @@
+---
+import {getEntry} from "astro:content"
+import Page from "../../layouts/Page.astro"
+import ThemeGallery from "../../components/ThemeGallery.astro"
+import {REPO} from "../../lib/mdv"
+
+const {version} = (await getEntry("release", "latest"))!.data
+
+const colors = [
+  ["text.background", "The page"],
+  ["text.foreground", "Body text"],
+  ["heading.foreground", "Headings"],
+  ["link.foreground", "Links"],
+  ["code.background", "Behind code blocks"],
+  ["blockquote.border", "The bar beside a quote"],
+  ["table.header.background", "The top row of a table"],
+] as const
+---
+<Page
+  title="Themes for mdv"
+  description="Six themes come with mdv, light and dark. Follow your system, choose your own fonts, or make a theme in your own colors."
+>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Make it yours</h1>
+      <p class="lead">mdv comes with six themes, three dark and three light. Change your mind as often as you like: every open document changes with you.</p>
+    </div>
+    <ThemeGallery />
+  </div>
+
+  <section class="wrap pair">
+    <div>
+      <h2>Light by day, dark by night</h2>
+      <p>Turn on <strong>Follow system color scheme</strong> in Preferences, then pick a favorite light theme and a favorite dark one. When your computer switches, so does mdv.</p>
+    </div>
+    <div>
+      <h2>In your own fonts</h2>
+      <p>Pick one font for reading and another for code, from any you have installed, and set the size that suits you. Your fonts stay put when you change themes.</p>
+    </div>
+  </section>
+
+  <section class="wrap pair own">
+    <div>
+      <h2>Make your own theme</h2>
+      <p>A theme is a small JSON file of colors and spacing. If you can edit a text file, you can make one.</p>
+      <ol>
+        <li>
+          Download a starting point:{" "}
+          <a href="/themes/my-dark-theme.json" download>dark</a>{" or "}
+          <a href="/themes/my-light-theme.json" download>light</a>.
+        </li>
+        <li>Open it in a text editor, give it a name and change some colors.</li>
+        <li>In mdv, open <strong>File → Preferences</strong> and choose <strong>Import</strong>.</li>
+      </ol>
+      <p>mdv keeps its own copy. To keep adjusting it, choose <strong>Folder</strong> to find that copy, save your changes there, and press <strong>Reload</strong>.</p>
+      <p>Share the file and anyone with mdv can use your theme.</p>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th scope="col">Setting</th><th scope="col">What it colors</th></tr></thead>
+        <tbody>
+          {colors.map(([key, label]) => (
+            <tr>
+              <td><code>{key}</code></td>
+              <td><span class="label"><span class="swatch" style={`background:var(--${key.replaceAll(".", "-")})`}></span>{label}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>There are more, including a color for each part of highlighted code. <a href={`${REPO}/blob/v${version}/docs/THEMING.md`}>See every setting</a></p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .intro { padding-block: clamp(1.5rem, 5vw, 4rem) 2.5rem; max-width: 46rem; }
+
+  section { margin-top: clamp(4.5rem, 9vw, 7rem); }
+
+  ol { padding-left: 1.4em; max-width: 60ch; }
+
+  li { margin-block: 0.6em; padding-left: 0.25em; }
+
+  table { width: 100%; }
+
+  .label { display: flex; align-items: center; gap: 0.7rem; }
+
+  .swatch {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  }
+</style>

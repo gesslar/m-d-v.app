@@ -1,0 +1,252 @@
+---
+import {getEntry} from "astro:content"
+import Page from "../layouts/Page.astro"
+import Command from "../components/Command.astro"
+import DayNight from "../components/DayNight.astro"
+import Shot from "../components/Shot.astro"
+import ThemePicker from "../components/ThemePicker.astro"
+import {REPO, STORE} from "../lib/mdv"
+
+const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
+
+const features = [
+  ["Standard Markdown", "CommonMark and GitHub-flavored, with tables, task lists and strikethrough."],
+  ["Readable code", "Highlighted for its language, with a button to copy the whole block."],
+  ["Always current", "When the file changes on disk, mdv shows the new version."],
+  ["Pictures", "Images saved alongside your document appear in place."],
+  ["Private", "Works offline, and never loads images from the web."],
+  ["Picks up again", "Reopen a tab you closed, or everything you had open recently."],
+  ["Terminal friendly", "Open files by name, each in its own tab: `mdv a.md b.md`"],
+]
+
+const shortcuts = [
+  [["Ctrl+O"], "Open a file"],
+  [["Ctrl+F"], "Find in the document"],
+  [["Ctrl+W"], "Close the tab"],
+  [["Ctrl+Shift+T"], "Reopen the last closed tab"],
+  [["Ctrl+\\"], "Split right"],
+  [["Ctrl+PgUp", "Ctrl+PgDn"], "Previous or next tab"],
+  [["Ctrl++", "Ctrl+-"], "Zoom in or out"],
+] as const
+---
+<Page
+  title="mdv: a fast, minimal desktop Markdown viewer"
+  description="Open a Markdown file and read it. mdv is a free desktop viewer for Windows, macOS and Linux, with tabs, splits, syntax highlighting and themes."
+>
+  <section class="hero wrap">
+    <div class="pitch">
+      <h1>Open a Markdown&nbsp;file. <span>Read it.</span></h1>
+      <p class="lead">mdv turns notes, READMEs and any other <code>.md</code> file into a clean, comfortable page. It's a small, fast app for Windows, macOS and Linux.</p>
+      <p class="actions">
+        <a
+          class="button"
+          href="#install"
+          data-download
+          data-windows={STORE}
+          data-macos={dmg}
+        >Get mdv</a>
+        <a href="#install" data-others hidden>Other systems</a>
+      </p>
+      <p class="note">Version {version}, free and open source.</p>
+    </div>
+    <div class="stage">
+      <Shot
+        name="wide"
+        alt="mdv showing a packing list: a heading, task list, table, quote and highlighted code, with two files open in tabs"
+        sizes="(max-width: 64rem) 100vw, 46rem"
+      />
+      <ThemePicker />
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="intro">
+      <h2>Keep two documents in view</h2>
+      <p>Split the window right or down and drag tabs between the halves. Each document can show an outline: click a heading to jump there, and see where you are as you scroll.</p>
+    </div>
+    <Shot
+      name="split"
+      alt="mdv split in two, with route notes and their outline on the left and a packing list on the right"
+      sizes="(max-width: 78rem) 100vw, 76rem"
+    />
+  </section>
+
+  <section class="wrap pair themes">
+    <div>
+      <h2>Easy on your eyes, day and night</h2>
+      <p>Choose from three light themes and three dark ones, or let mdv switch with your system. Set your own fonts and size, and zoom in when you need to.</p>
+      <p>The theme you pick on this page looks the same in mdv.</p>
+      <p><a href="/themes/">See all the themes, or make your own</a></p>
+    </div>
+    <DayNight />
+  </section>
+
+  <section class="wrap pair">
+    <div>
+      <h2>Made for reading</h2>
+      <dl>
+        {features.map(([term, text]) => (
+          <div>
+            <dt>{term}</dt>
+            <dd>{text.split("`").map((part, i) => i % 2 ? <code>{part}</code> : part)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div>
+      <h2>Keys you already know</h2>
+      <table>
+        <thead><tr><th scope="col">Press</th><th scope="col">To</th></tr></thead>
+        <tbody>
+          {shortcuts.map(([keys, action]) => (
+            <tr><td>{keys.map(key => <><kbd>{key}</kbd>{" "}</>)}</td><td>{action}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>On macOS, use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd>.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Get mdv</h2>
+
+    <div class="system" id="windows">
+      <h3>Windows</h3>
+      <div>
+        <p><a href={STORE}>Get mdv from the Microsoft Store</a>, which also keeps it up to date.</p>
+      </div>
+    </div>
+
+    <div class="system" id="macos">
+      <h3>macOS</h3>
+      <div>
+        <p><a href={dmg}>Download the disk image</a>, open it and drag mdv to Applications. It's notarized by Apple, so it opens like any other app.</p>
+        <p>Needs Apple Silicon and macOS 13 or newer.</p>
+      </div>
+    </div>
+
+    <div class="system" id="linux">
+      <h3>Linux</h3>
+      <div>
+        <h4>Flatpak, on any distribution</h4>
+        <Command code="flatpak install https://fp.gesslar.dev/dev.gesslar.mdv.flatpakref" />
+
+        <h4>Fedora</h4>
+        <Command code={"curl -fsSL https://rpm.gesslar.dev/yes-daddy | sudo bash\nsudo dnf install -y mdv"} />
+
+        <h4>Ubuntu 26.04 or newer, and Debian testing</h4>
+        <Command code={"curl -fsSL https://deb.gesslar.dev/yes-daddy | sudo bash\nsudo apt install -y mdv"} />
+
+        <h4>AppImage, on any x86_64 distribution</h4>
+        <p><a href={appimage}>Download the AppImage</a>, make it executable and run it. There's nothing else to install.</p>
+
+        <p>To verify a download, packages are signed with <a href="https://github.com/gesslar/Maint/blob/main/keys/gesslar.dev.asc">this key</a>, fingerprint <code>CB2E 0395 9ADC 73D7 54EB A1E4 50B7 A915 731D 8FD4</code>.</p>
+      </div>
+    </div>
+
+    <p>Looking for an earlier version? They're all on the <a href={`${REPO}/releases`}>releases page</a>.</p>
+  </section>
+</Page>
+
+<script>
+  // Point the main button at this visitor's system. Phones and anything
+  // unrecognized keep the link to the install section.
+  const button = document.querySelector<HTMLAnchorElement>("[data-download]")!
+  const agent = navigator.userAgent
+  const iPad = /Macintosh/.test(agent) && navigator.maxTouchPoints > 1
+
+  const target =
+    /Windows NT/.test(agent) ? ["Get it from the Microsoft Store", button.dataset.windows!]
+    : /Macintosh/.test(agent) && !iPad ? ["Download for macOS", button.dataset.macos!]
+    : /Linux/.test(agent) && !/Android/.test(agent) ? ["Install on Linux", "#linux"]
+    : undefined
+
+  if(target) {
+    [button.textContent, button.href] = target
+    document.querySelector<HTMLElement>("[data-others]")!.hidden = false
+  }
+</script>
+
+<style>
+  section + section { margin-top: clamp(5rem, 10vw, 8rem); }
+
+  .hero {
+    display: grid;
+    gap: 2.5rem 3.5rem;
+    padding-top: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  .stage { min-width: 0; }
+
+  .stage :global(.picker) { margin-top: 1.25rem; }
+
+  h1 span { display: block; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-block: 1.75rem 1rem;
+  }
+
+  .button {
+    padding: 0.8rem 1.4rem;
+    border-radius: 4px;
+    background: light-dark(color-mix(in srgb, var(--heading-foreground) 78%, black), var(--heading-foreground));
+    color: light-dark(white, #0f0f0f);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .button:hover { background: color-mix(in srgb, var(--heading-foreground) 85%, var(--text-foreground)); }
+
+  .note { font-size: 1rem; }
+
+  .intro { margin-bottom: 2rem; }
+
+  .themes { align-items: center; }
+
+  dl { margin: 1.5rem 0 0; }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 10.5rem 1fr;
+    gap: 0.25rem 1rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px dotted var(--table-border);
+  }
+
+  dt { font-weight: 650; }
+
+  dd { margin: 0; }
+
+  table { width: 100%; margin-top: 1.5rem; }
+
+  .system {
+    display: grid;
+    gap: 0.5rem 3rem;
+    padding-block: 2rem;
+    border-bottom: 1px dotted var(--table-border);
+  }
+
+  .system > div { min-width: 0; max-width: 46rem; }
+
+  .system p:first-child { margin-top: 0.1em; }
+
+  h4 { margin: 1.75rem 0 0.6rem; font-size: 1.0625rem; }
+
+  h4:first-child { margin-top: 0.1rem; }
+
+  @media (max-width: 30rem) {
+    dl > div { grid-template-columns: 1fr; }
+  }
+
+  @media (min-width: 48rem) {
+    .system { grid-template-columns: 10rem 1fr; }
+  }
+
+  @media (min-width: 64rem) {
+    .hero { grid-template-columns: 5fr 8fr; }
+  }
+</style>

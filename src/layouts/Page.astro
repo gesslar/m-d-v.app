@@ -1,0 +1,102 @@
+---
+import "@fontsource-variable/comfortaa"
+import "@fontsource-variable/atkinson-hyperlegible-next"
+import "@fontsource-variable/atkinson-hyperlegible-mono"
+import "../styles/global.css"
+import ThemeStyles from "../components/ThemeStyles.astro"
+import {REPO} from "../lib/mdv"
+
+interface Props {
+  title: string
+  description: string
+}
+
+const {title, description} = Astro.props
+const url = new URL(Astro.url.pathname, Astro.site)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/social-card.png", Astro.site)} />
+    <meta property="og:image:alt" content="mdv, a fast, minimal desktop Markdown viewer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ThemeStyles />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />mdv</a>
+      <nav aria-label="Main">
+        <a href="/#install">Install</a>
+        <a href="/themes/">Themes</a>
+        <a href={REPO}>GitHub</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap">
+      <p>mdv is made by <a href="https://github.com/gesslar">gesslar</a> and free under the <a href={`${REPO}/blob/main/LICENSE.txt`}>0BSD license</a>.</p>
+      <p><a href={`${REPO}/issues`}>Report a problem</a></p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  header, footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+  }
+
+  header { padding-block: 1rem; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font: 600 1.5rem var(--display);
+    text-decoration: none;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(1rem, 4vw, 2rem);
+  }
+
+  nav a {
+    padding-block: 0.6rem;
+    text-decoration: none;
+  }
+
+  nav a:hover { text-decoration: underline; }
+
+  footer {
+    margin-top: 6rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--heading-border);
+  }
+
+  footer p { margin: 0; }
+
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    padding: 0.75rem 1rem;
+    background: var(--text-background);
+    z-index: 1;
+  }
+
+  .skip:focus { top: 1rem; }
+</style>

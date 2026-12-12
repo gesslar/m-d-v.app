@@ -1,0 +1,139 @@
+/*
+ * The page is styled the way mdv styles a document: the colors are the active
+ * theme's own (ThemeStyles.astro), and the structure follows mdv's
+ * content.qss.template: thin headings with a ruled h1, dotted table rows,
+ * square code frames, a left bar on quotes.
+ */
+:root {
+  --display: "Comfortaa Variable", "Comfortaa", system-ui, sans-serif;
+  --prose: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+
+  --astro-code-foreground: var(--text-foreground);
+  --astro-code-background: var(--code-background);
+  --astro-code-token-constant: var(--syntax-constant);
+  --astro-code-token-string: var(--syntax-string);
+  --astro-code-token-string-expression: var(--syntax-string);
+  --astro-code-token-comment: var(--syntax-comment);
+  --astro-code-token-keyword: var(--syntax-keyword);
+  --astro-code-token-parameter: var(--syntax-variable);
+  --astro-code-token-function: var(--syntax-function);
+  --astro-code-token-punctuation: var(--syntax-operator);
+  --astro-code-token-link: var(--link-foreground);
+
+  background: var(--text-background);
+  color: var(--text-foreground);
+  font: 1.0625rem/1.6 var(--prose);
+  scroll-padding-top: 1.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+h1, h2, h3 {
+  color: var(--heading-foreground);
+  font-family: var(--display);
+  font-weight: 350;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--heading-border);
+}
+
+h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.375rem); }
+
+h3 { font-size: 1.375rem; }
+
+p {
+  margin: 1em 0;
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--heading-foreground);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link-foreground);
+  outline-offset: 3px;
+}
+
+code, pre, kbd {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+kbd, :not(pre) > code {
+  color: var(--code-foreground);
+  background: var(--code-inline-background);
+  border: 1px dotted var(--code-inline-outline);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
+}
+
+kbd { white-space: nowrap; }
+
+pre {
+  margin: 1.5em 0;
+  padding: 1rem;
+  background: var(--code-background);
+  border: 1px solid var(--code-border);
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+blockquote {
+  margin: 1.5em 0;
+  padding: 0.1em 1rem;
+  color: var(--blockquote-foreground);
+  background: var(--blockquote-background);
+  border-left: 3px solid var(--blockquote-border);
+}
+
+table { border-collapse: collapse; }
+
+th, td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px dotted var(--table-border);
+}
+
+thead th {
+  color: var(--table-header-foreground);
+  background: var(--table-header-background);
+  border-bottom: 1px solid var(--table-header-foreground);
+}
+
+.lead { font-size: 1.25rem; line-height: 1.5; }
+
+.pair { display: grid; gap: 3rem 4.5rem; }
+
+.pair > * { min-width: 0; }
+
+@media (min-width: 64rem) {
+  .pair { grid-template-columns: 1fr 1fr; }
+}
+
+/* Screenshots follow the visitor's system; see ThemeStyles.astro. */
+.on-linux, [data-os="windows"] .on-windows { display: block; }
+
+.on-windows, [data-os="windows"] .on-linux { display: none; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }

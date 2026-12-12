@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  # The build reads mdv's latest release, so a daily run picks up new versions.
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-site:
+    uses: gesslar/Maint/.github/workflows/ReleaseStarlight.yaml@main
+    with:
+      docs_directory: "."
+    secrets:
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SFTP_SERVER: ${{ secrets.SFTP_SERVER }}
+      SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+      SFTP_TARGET_DIR: ${{ secrets.SFTP_TARGET_DIR }}

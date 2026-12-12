@@ -1,0 +1,40 @@
+---
+/**
+ * Turns mdv's theme files into CSS: each color key becomes a custom property
+ * ("heading.foreground" is --heading-foreground), and `.only-<id>` elements
+ * show only while that theme is active.
+ */
+import {getCollection} from "astro:content"
+import {DEFAULT_DARK, DEFAULT_LIGHT} from "../lib/mdv"
+
+const themes = await getCollection("themes")
+
+const block = (id: string, root: string) => {
+  const {type, colors} = themes.find(theme => theme.id === id)!.data
+  const vars = Object.entries(colors)
+    .filter(([key]) => !key.endsWith(".style"))
+    .map(([key, value]) => `--${key.replaceAll(".", "-")}:${value}`)
+
+  return `${root}{color-scheme:${type};${vars.join(";")}}${root} .only-${id}{display:block}`
+}
+
+const css = [
+  ".only{display:none}",
+  block(DEFAULT_DARK, ":root:not([data-theme])"),
+  `@media(prefers-color-scheme:light){`,
+  `:root:not([data-theme]) .only-${DEFAULT_DARK}{display:none}`,
+  block(DEFAULT_LIGHT, ":root:not([data-theme])"),
+  "}",
+  ...themes.map(({id}) => block(id, `:root[data-theme="${id}"]`)),
+].join("")
+---
+<style is:inline set:html={css}></style>
+<script is:inline>
+  if(/Windows NT/.test(navigator.userAgent)) document.documentElement.dataset.os = "windows"
+
+  try {
+    const theme = localStorage.getItem("theme")
+
+    if(theme) document.documentElement.dataset.theme = theme
+  } catch {}
+</script>

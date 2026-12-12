@@ -1,0 +1,115 @@
+---
+/** The bundled themes as pictures. Choosing one themes the page. */
+import type {ImageMetadata} from "astro"
+import {Image} from "astro:assets"
+import {getEntry} from "astro:content"
+import {THEME_IDS} from "../lib/mdv"
+
+const files = import.meta.glob<ImageMetadata>("../assets/shots/*/wide-*.png", {eager: true, import: "default"})
+const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("themes", id))!))
+---
+<fieldset data-theme-picker>
+  <legend>Choose a theme to try it on this page</legend>
+  {themes.map(({id, data: {name, type}}) => (
+    <label>
+      <input type="radio" name="theme" value={id} />
+      <span class="view">
+        {["linux", "windows"].map(os => (
+          <span class={`on-${os}`}>
+            <Image src={files[`../assets/shots/${os}/wide-${id}.png`]} alt="" width={1200} format="webp" quality={85} />
+          </span>
+        ))}
+      </span>
+      <span class="name">{name}<span class="type">{type}</span></span>
+    </label>
+  ))}
+  <label class="system">
+    <input type="radio" name="theme" value="" checked />
+    <span>Match my system</span>
+  </label>
+</fieldset>
+
+<style>
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 2rem 1.75rem;
+  }
+
+  legend { padding: 0; margin-bottom: 1.25rem; }
+
+  label { position: relative; cursor: pointer; }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  /* The top left of the document, without the window around it. */
+  .view {
+    display: block;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--text-foreground) 28%, transparent);
+    border-radius: 6px;
+  }
+
+  .view img {
+    display: block;
+    width: 178%;
+    height: auto;
+    margin-top: -13.5%;
+  }
+
+  label:hover .view { border-color: var(--heading-foreground); }
+
+  input:checked + .view {
+    border-color: var(--heading-foreground);
+    box-shadow: 0 0 0 2px var(--heading-foreground);
+  }
+
+  input:focus-visible + .view {
+    outline: 2px solid var(--link-foreground);
+    outline-offset: 5px;
+  }
+
+  .system { grid-column: 1 / -1; justify-self: start; }
+
+  .system span {
+    display: block;
+    padding: 0.6rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--text-foreground) 28%, transparent);
+    border-radius: 4px;
+  }
+
+  .system:hover span { background: var(--code-inline-background); }
+
+  .system input:checked + span {
+    border-color: var(--heading-foreground);
+    background: var(--code-background);
+  }
+
+  .system input:focus-visible + span {
+    outline: 2px solid var(--link-foreground);
+    outline-offset: 2px;
+  }
+
+  .name {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    font-weight: 650;
+  }
+
+  .type { font-weight: 400; }
+</style>
+
+<script>
+  import "../lib/theme-picker"
+</script>

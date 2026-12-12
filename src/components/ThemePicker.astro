@@ -1,0 +1,97 @@
+---
+import {getEntry} from "astro:content"
+import {THEME_IDS} from "../lib/mdv"
+
+const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("themes", id))!))
+---
+<fieldset class="picker" data-theme-picker>
+  <legend>Theme</legend>
+  <label>
+    <input type="radio" name="theme" value="" checked />
+    <span class="chip"><span class="swatch auto"></span>Match system</span>
+  </label>
+  {themes.map(({id, data: {name, colors}}) => (
+    <label>
+      <input type="radio" name="theme" value={id} />
+      <span class="chip">
+        <span class="swatch" style={`--page:${colors["text.background"]};--ink:${colors["heading.foreground"]}`}></span>
+        {name}
+      </span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  .picker {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Only useful with JavaScript, so it stays hidden without it. */
+  @media (scripting: none) {
+    .picker { display: none; }
+  }
+
+  legend {
+    padding: 0;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.8rem 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 0.9375rem;
+  }
+
+  label:hover .chip { background: var(--code-inline-background); }
+
+  input:checked + .chip {
+    border-color: var(--heading-foreground);
+    background: var(--code-background);
+  }
+
+  input:focus-visible + .chip {
+    outline: 2px solid var(--link-foreground);
+    outline-offset: 2px;
+  }
+
+  .swatch {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    background: linear-gradient(135deg, var(--ink) 50%, var(--page) 50%);
+  }
+
+  .auto { background: linear-gradient(135deg, #e1e1e1 50%, #0f0f0f 50%); }
+</style>
+
+<script>
+  import "../lib/theme-picker"
+</script>

@@ -1,0 +1,50 @@
+---
+/** One document in a light theme and its dark partner, split corner to corner. */
+import type {ImageMetadata} from "astro"
+import {Image} from "astro:assets"
+import {THEME_IDS} from "../lib/mdv"
+
+const files = import.meta.glob<ImageMetadata>("../assets/shots/*/wide-*.png", {eager: true, import: "default"})
+const pairs = [0, 2, 4].map(i => [THEME_IDS[i], THEME_IDS[i + 1]])
+---
+<div class="daynight" role="img" aria-label="The same document in mdv, half in a light theme and half in a dark one">
+  {["linux", "windows"].map(os => (
+    <div class={`on-${os}`}>
+      {pairs.map(([dark, light]) => (
+        <div class={`only only-${dark} only-${light}`}>
+          {[light, dark].map(id => (
+            <Image
+              src={files[`../assets/shots/${os}/wide-${id}.png`]}
+              alt=""
+              widths={[900, 1350]}
+              sizes="(max-width: 64rem) 100vw, 36rem"
+              format="webp"
+              quality={88}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .daynight {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--text-foreground) 28%, transparent);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  img + img {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%);
+  }
+</style>

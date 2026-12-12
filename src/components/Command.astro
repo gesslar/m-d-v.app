@@ -1,0 +1,64 @@
+---
+interface Props {
+  code: string
+}
+
+const {code} = Astro.props
+---
+<div class="command">
+  <pre tabindex="0"><code>{code}</code></pre>
+  <button type="button" data-copy={code} aria-label="Copy command">Copy</button>
+</div>
+
+<style>
+  .command {
+    display: flex;
+    align-items: start;
+    background: var(--code-background);
+    border: 1px solid var(--code-border);
+  }
+
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    background: none;
+    overflow-x: auto;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.875rem;
+    color: inherit;
+    background: none;
+    border: 0;
+    min-width: 4.5rem;
+    min-height: 2.75rem;
+    margin: 0.3rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  button:hover { background: var(--code-inline-background); }
+
+  @media (scripting: none) {
+    button { display: none; }
+  }
+</style>
+
+<script>
+  for(const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", async() => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!)
+        button.textContent = "Copied"
+      } catch {
+        button.textContent = "Failed"
+      }
+
+      setTimeout(() => button.textContent = "Copy", 2000)
+    })
+  }
+</script>
