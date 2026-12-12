@@ -38,9 +38,9 @@ const url = new URL(Astro.url.pathname, Astro.site)
     <header class="wrap">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />mdv</a>
       <nav aria-label="Main">
-        <a href="/#install">Install</a>
-        <a href="/themes/">Themes</a>
-        <a href={REPO}>GitHub</a>
+        <a href="/download/">Download</a>
+        <a href="/themes/">Theming</a>
+        <a href={REPO} target="_blank">GitHub</a>
       </nav>
     </header>
     <main id="main"><slot /></main>
