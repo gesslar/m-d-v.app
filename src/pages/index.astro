@@ -12,6 +12,7 @@ const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
 const features = [
   ["Standard Markdown", "CommonMark and GitHub-flavoured, with tables, task lists, and strikethrough."],
   ["Readable code", "Highlighted for its language, with a button to copy the whole block."],
+  ["Tidy front matter", "A title, date, tags, and other details at the top of a file fold into one line. Click to see them all."],
   ["Always current", "When the file changes on disk, mdv shows the new version."],
   ["Pictures", "Images saved alongside your document appear in place."],
   ["Private", "Works offline, and never loads images from the web."],
@@ -66,7 +67,7 @@ const shortcuts = [
     </div>
     <Shot
       name="split"
-      alt="mdv split in two, with route notes and their outline on the left and a packing list on the right"
+      alt="mdv split in two, with route notes on the left, their outline beside them and their title, date, and tags listed at the top, and a packing list on the right"
       sizes="(max-width: 78rem) 100vw, 76rem"
     />
   </section>
