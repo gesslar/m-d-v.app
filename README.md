@@ -15,7 +15,8 @@ release during development, restart the dev server.
 
 `src/assets/shots/` holds mdv screenshots for each bundled theme, named
 `<system>/<view>-<theme id>.png`. Windows visitors see the Windows set, and
-everyone else sees the Linux one.
+everyone else sees the Linux one. The `retake-shots` skill in `.claude/skills/`
+retakes them.
 
 Pushing to `main` builds and deploys the site. It also redeploys daily, to
 follow mdv's releases.
