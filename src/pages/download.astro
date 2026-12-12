@@ -46,10 +46,6 @@ const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
         <h3>AppImage, on any x86_64 distribution</h3>
         <p><a href={appimage}>Download the AppImage</a>, make it executable, and run it. There's nothing else to install.</p>
 
-        <h3>Already installed from one of these?</h3>
-        <p>The repositories behind these are now called Gesslar Extended Universe (GEU), and the Fedora, Ubuntu, and Debian setup scripts have new addresses.</p>
-        <p>On Ubuntu and Debian, run the <code>curl</code> line above again. Until you do, <code>apt</code> can stop to ask about the new name, or refuse to update. Flatpak and Fedora carry on as before.</p>
-
         <h3>Signing key</h3>
         <p>Packages are signed with <a href="https://github.com/gesslar/Maint/blob/main/keys/gesslar.dev.asc">this key</a>, fingerprint <code>CB2E 0395 9ADC 73D7 54EB A1E4 50B7 A915 731D 8FD4</code>.</p>
       </div>
