@@ -1,0 +1,85 @@
+---
+import {getEntry} from "astro:content"
+import Page from "../layouts/Page.astro"
+import Command from "../components/Command.astro"
+import {REPO, STORE} from "../lib/mdv"
+
+const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
+---
+<Page
+  title="Download mdv for Windows, macOS, and Linux"
+  description="Get mdv, the free desktop Markdown viewer: from the Microsoft Store, as a macOS disk image, or on Linux with Flatpak, dnf, apt, or an AppImage."
+>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Get mdv</h1>
+      <p class="lead">Version {version}, free and open source, for <a href="#windows">Windows</a>, <a href="#macos">macOS</a>, and <a href="#linux">Linux</a>.</p>
+    </div>
+
+    <section id="windows">
+      <h2>Windows</h2>
+      <div>
+        <p><a href={STORE}>Get mdv from the Microsoft Store</a>, which also keeps it up to date.</p>
+      </div>
+    </section>
+
+    <section id="macos">
+      <h2>macOS</h2>
+      <div>
+        <p><a href={dmg}>Download the disk image</a>, open it, and drag mdv to Applications. It's notarized by Apple, so it opens like any other app.</p>
+        <p>Needs Apple Silicon and macOS 13 or newer.</p>
+      </div>
+    </section>
+
+    <section id="linux">
+      <h2>Linux</h2>
+      <div>
+        <h3>Flatpak, on any distribution</h3>
+        <Command code="flatpak install https://fp.gesslar.dev/dev.gesslar.mdv.flatpakref" />
+
+        <h3>Fedora</h3>
+        <Command code={"curl -fsSL https://rpm.gesslar.dev/setup | sudo bash\nsudo dnf install -y mdv"} />
+
+        <h3>Ubuntu 26.04 or newer, and Debian testing</h3>
+        <Command code={"curl -fsSL https://deb.gesslar.dev/setup | sudo bash\nsudo apt install -y mdv"} />
+
+        <h3>AppImage, on any x86_64 distribution</h3>
+        <p><a href={appimage}>Download the AppImage</a>, make it executable, and run it. There's nothing else to install.</p>
+
+        <h3>Already installed from one of these?</h3>
+        <p>The repositories behind these are now called Gesslar Extended Universe (GEU), and the Fedora, Ubuntu, and Debian setup scripts have new addresses.</p>
+        <p>On Ubuntu and Debian, run the <code>curl</code> line above again. Until you do, <code>apt</code> can stop to ask about the new name, or refuse to update. Flatpak and Fedora carry on as before.</p>
+
+        <h3>Signing key</h3>
+        <p>Packages are signed with <a href="https://github.com/gesslar/Maint/blob/main/keys/gesslar.dev.asc">this key</a>, fingerprint <code>CB2E 0395 9ADC 73D7 54EB A1E4 50B7 A915 731D 8FD4</code>.</p>
+      </div>
+    </section>
+
+    <p class="earlier">Looking for an earlier version? They're all on the <a href={`${REPO}/releases`}>releases page</a>.</p>
+  </div>
+</Page>
+
+<style>
+  .intro { padding-block: clamp(1.5rem, 5vw, 4rem) 1.5rem; max-width: 46rem; }
+
+  section {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-block: 2.5rem;
+    border-bottom: 1px dotted var(--table-border);
+  }
+
+  section > div { min-width: 0; max-width: 46rem; }
+
+  section p:first-child { margin-top: 0.4em; }
+
+  h3 { margin: 2.25rem 0 0.75rem; }
+
+  h3:first-child { margin-top: 0.35rem; }
+
+  .earlier { margin-top: 2.5rem; }
+
+  @media (min-width: 48rem) {
+    section { grid-template-columns: 12rem 1fr; }
+  }
+</style>

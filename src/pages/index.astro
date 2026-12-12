@@ -1,13 +1,12 @@
 ---
 import {getEntry} from "astro:content"
 import Page from "../layouts/Page.astro"
-import Command from "../components/Command.astro"
 import DayNight from "../components/DayNight.astro"
 import Shot from "../components/Shot.astro"
 import ThemePicker from "../components/ThemePicker.astro"
-import {REPO, STORE} from "../lib/mdv"
+import {STORE} from "../lib/mdv"
 
-const {version, dmg, appimage} = (await getEntry("release", "latest"))!.data
+const {version, dmg} = (await getEntry("release", "latest"))!.data
 
 const features = [
   ["Standard Markdown", "CommonMark and GitHub-flavoured, with tables, task lists, and strikethrough."],
@@ -41,12 +40,12 @@ const shortcuts = [
       <p class="actions">
         <a
           class="button"
-          href="#install"
+          href="/download/"
           data-download
           data-windows={STORE}
           data-macos={dmg}
         >Get mdv</a>
-        <a href="#install" data-others hidden>Other systems</a>
+        <a href="/download/" data-others hidden>Other systems</a>
       </p>
       <p class="note">Version {version}, free and open source.</p>
     </div>
@@ -110,48 +109,14 @@ const shortcuts = [
 
   <section class="wrap" id="install">
     <h2>Get mdv</h2>
-
-    <div class="system" id="windows">
-      <h3>Windows</h3>
-      <div>
-        <p><a href={STORE}>Get mdv from the Microsoft Store</a>, which also keeps it up to date.</p>
-      </div>
-    </div>
-
-    <div class="system" id="macos">
-      <h3>macOS</h3>
-      <div>
-        <p><a href={dmg}>Download the disk image</a>, open it, and drag mdv to Applications. It's notarized by Apple, so it opens like any other app.</p>
-        <p>Needs Apple Silicon and macOS 13 or newer.</p>
-      </div>
-    </div>
-
-    <div class="system" id="linux">
-      <h3>Linux</h3>
-      <div>
-        <h4>Flatpak, on any distribution</h4>
-        <Command code="flatpak install https://fp.gesslar.dev/dev.gesslar.mdv.flatpakref" />
-
-        <h4>Fedora</h4>
-        <Command code={"curl -fsSL https://rpm.gesslar.dev/yes-daddy | sudo bash\nsudo dnf install -y mdv"} />
-
-        <h4>Ubuntu 26.04 or newer, and Debian testing</h4>
-        <Command code={"curl -fsSL https://deb.gesslar.dev/yes-daddy | sudo bash\nsudo apt install -y mdv"} />
-
-        <h4>AppImage, on any x86_64 distribution</h4>
-        <p><a href={appimage}>Download the AppImage</a>, make it executable, and run it. There's nothing else to install.</p>
-
-        <p>To verify a download, packages are signed with <a href="https://github.com/gesslar/Maint/blob/main/keys/gesslar.dev.asc">this key</a>, fingerprint <code>CB2E 0395 9ADC 73D7 54EB A1E4 50B7 A915 731D 8FD4</code>.</p>
-      </div>
-    </div>
-
-    <p>Looking for an earlier version? They're all on the <a href={`${REPO}/releases`}>releases page</a>.</p>
+    <p>From the Microsoft Store, as a macOS disk image, or on Linux with Flatpak, dnf, apt, or an AppImage.</p>
+    <p class="actions"><a class="button" href="/download/">Download mdv</a></p>
   </section>
 </Page>
 
 <script>
   // Point the main button at this visitor's system. Phones and anything
-  // unrecognized keep the link to the install section.
+  // unrecognized keep the link to the download page.
   const button = document.querySelector<HTMLAnchorElement>("[data-download]")!
   const agent = navigator.userAgent
   const iPad = /Macintosh/.test(agent) && navigator.maxTouchPoints > 1
@@ -159,7 +124,7 @@ const shortcuts = [
   const target =
     /Windows NT/.test(agent) ? ["Get it from the Microsoft Store", button.dataset.windows!]
     : /Macintosh/.test(agent) && !iPad ? ["Download for macOS", button.dataset.macos!]
-    : /Linux/.test(agent) && !/Android/.test(agent) ? ["Install on Linux", "#linux"]
+    : /Linux/.test(agent) && !/Android/.test(agent) ? ["Install on Linux", "/download/#linux"]
     : undefined
 
   if(target) {
@@ -224,27 +189,8 @@ const shortcuts = [
 
   table { width: 100%; margin-top: 1.5rem; }
 
-  .system {
-    display: grid;
-    gap: 0.5rem 3rem;
-    padding-block: 2rem;
-    border-bottom: 1px dotted var(--table-border);
-  }
-
-  .system > div { min-width: 0; max-width: 46rem; }
-
-  .system p:first-child { margin-top: 0.1em; }
-
-  h4 { margin: 1.75rem 0 0.6rem; font-size: 1.0625rem; }
-
-  h4:first-child { margin-top: 0.1rem; }
-
   @media (max-width: 30rem) {
     dl > div { grid-template-columns: 1fr; }
-  }
-
-  @media (min-width: 48rem) {
-    .system { grid-template-columns: 10rem 1fr; }
   }
 
   @media (min-width: 64rem) {
