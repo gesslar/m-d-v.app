@@ -9,7 +9,7 @@ npm run dev      # http://localhost:4321
 npm run build    # dist/
 ```
 
-The version, download links and themes come from mdv's latest
+The version, download links, and themes come from mdv's latest
 GitHub release when the site builds (`src/content.config.ts`). To pick up a new
 release during development, restart the dev server.
 

@@ -18,7 +18,7 @@ const colors = [
 ---
 <Page
   title="Themes for mdv"
-  description="Six themes come with mdv, light and dark. Follow your system, choose your own fonts, or make a theme in your own colors."
+  description="Six themes come with mdv, light and dark. Follow your system, choose your own fonts, or make a theme in your own colours."
 >
   <div class="wrap">
     <div class="intro">
@@ -31,7 +31,7 @@ const colors = [
   <section class="wrap pair">
     <div>
       <h2>Light by day, dark by night</h2>
-      <p>Turn on <strong>Follow system color scheme</strong> in Preferences, then pick a favorite light theme and a favorite dark one. When your computer switches, so does mdv.</p>
+      <p>Turn on <strong>Follow system color scheme</strong> in Preferences, then pick a favourite light theme and a favourite dark one. When your computer switches, so does mdv.</p>
     </div>
     <div>
       <h2>In your own fonts</h2>
@@ -42,14 +42,14 @@ const colors = [
   <section class="wrap pair own">
     <div>
       <h2>Make your own theme</h2>
-      <p>A theme is a small JSON file of colors and spacing. If you can edit a text file, you can make one.</p>
+      <p>A theme is a small JSON file of colours and spacing. If you can edit a text file, you can make one.</p>
       <ol>
         <li>
           Download a starting point:{" "}
           <a href="/themes/my-dark-theme.json" download>dark</a>{" or "}
           <a href="/themes/my-light-theme.json" download>light</a>.
         </li>
-        <li>Open it in a text editor, give it a name and change some colors.</li>
+        <li>Open it in a text editor, give it a name, and change some colours.</li>
         <li>In mdv, open <strong>File → Preferences</strong> and choose <strong>Import</strong>.</li>
       </ol>
       <p>mdv keeps its own copy. To keep adjusting it, choose <strong>Folder</strong> to find that copy, save your changes there, and press <strong>Reload</strong>.</p>
@@ -57,7 +57,7 @@ const colors = [
     </div>
     <div>
       <table>
-        <thead><tr><th scope="col">Setting</th><th scope="col">What it colors</th></tr></thead>
+        <thead><tr><th scope="col">Setting</th><th scope="col">What it colours</th></tr></thead>
         <tbody>
           {colors.map(([key, label]) => (
             <tr>
@@ -67,7 +67,7 @@ const colors = [
           ))}
         </tbody>
       </table>
-      <p>There are more, including a color for each part of highlighted code. <a href={`${REPO}/blob/v${version}/docs/THEMING.md`}>See every setting</a></p>
+      <p>There are more, including a colour for each part of highlighted code. <a href={`${REPO}/blob/v${version}/docs/THEMING.md`}>See every setting</a></p>
     </div>
   </section>
 </Page>
