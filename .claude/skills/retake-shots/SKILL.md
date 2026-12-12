@@ -16,6 +16,23 @@ covers all six themes on both systems: 12 images for one view, 24 for both.
 Files are named `src/assets/shots/<linux|windows>/<view>-<theme id>.png`.
 `src/components/Shot.astro` picks between them.
 
+## What the machines need
+
+**Linux:** x86_64 Fedora with KDE Plasma, at a version the mdv release has an
+rpm for (`mdv-<version>-fc<version>-x86_64.rpm`). Plasma brings the Breeze style
+and colour schemes. mdv's libraries come with having mdv itself installed, at
+any version. For the rest:
+
+```sh
+sudo dnf install gh cpio xorg-x11-server-Xvfb bubblewrap xdotool ImageMagick aajohan-comfortaa-fonts
+```
+
+`linux.sh` names anything that's missing and stops.
+
+**Windows:** OpenSSH Server, Git for Windows, and MSYS2 in `C:\msys64` with the
+build tools in mdv's `DEVELOPMENT.md`. The machine running `windows.sh` needs
+`gh` and ImageMagick.
+
 ## Steps
 
 1. To show something new, edit `notes/route.md` or `notes/packing.md`, or the

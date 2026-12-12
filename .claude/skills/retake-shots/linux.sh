@@ -19,6 +19,7 @@ for tool in gh rpm2cpio cpio xvfb-run bwrap xdotool import magick montage; do
   command -v $tool >/dev/null || { echo "Missing: $tool"; exit 1; }
 done
 [ -n "$(fc-list Comfortaa)" ] || { echo "Missing: the Comfortaa font"; exit 1; }
+[ -f /usr/share/color-schemes/BreezeDark.colors ] || { echo "Missing: the Breeze colour schemes"; exit 1; }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -30,6 +31,8 @@ gh release download "$tag" -R $repo -p "$rpm" -D "$work/rpm" </dev/null
 digest=$(gh release view "$tag" -R $repo --json assets -q ".assets[]|select(.name==\"$rpm\").digest")
 echo "${digest#sha256:}  $work/rpm/$rpm" | sha256sum --check --quiet
 (cd "$work/root" && rpm2cpio "$work/rpm/$rpm" | cpio -idm --quiet)
+missing=$(ldd "$work/root/usr/bin/mdv" | grep 'not found' || true)
+[ -z "$missing" ] || { echo "Missing libraries for mdv:"; echo "$missing"; exit 1; }
 echo "Using $rpm"
 
 # shot NAME THEME light|dark WIDTH HEIGHT OUTLINE [key | @x,y]...
@@ -61,11 +64,15 @@ CONF
     --setenv QT_QPA_PLATFORM xcb --setenv QT_QPA_PLATFORMTHEME kde --setenv QT_SCALE_FACTOR 2 \
     --setenv XDG_CURRENT_DESKTOP KDE --setenv KDE_SESSION_VERSION 6 --chdir /home/ada \
     /bin/bash -c '
+      set -eo pipefail
       name=$1 w=$2 h=$3; shift 3
       /home/mdv/usr/bin/mdv notes/route.md notes/packing.md & mdv=$!
-      sleep 3
+      trap "kill $mdv" EXIT
+      # Waits for the window. The 60-second limit above covers it never opening.
+      xdotool search --sync --onlyvisible --name mdv >/dev/null; sleep 2
       win=$(xdotool search --onlyvisible --name mdv | tail -1)
       xdotool windowmove $win 0 0 windowsize $win $w $h; sleep .5
+      xdotool getwindowgeometry $win | grep -q "Geometry: ${w}x$h\$"
       xdotool windowfocus $win; xdotool mousemove 5 5
       for step; do
         case $step in
@@ -75,7 +82,8 @@ CONF
         sleep .6
       done
       sleep 1
-      import -window root /home/raw/$name.png; kill $mdv' _ "$name" "$w" "$h" "$@" </dev/null
+      import -window root /home/raw/$name.png' _ "$name" "$w" "$h" "$@" </dev/null ||
+    { echo "Failed to take $name: mdv's window didn't open, or didn't respond"; exit 1; }
   magick "$work/raw/$name.png" -alpha off -strip -define png:compression-level=9 "$out/linux/$name.png"
   echo "linux/$name.png"
 }
