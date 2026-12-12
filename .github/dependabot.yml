@@ -6,3 +6,8 @@ updates:
       interval: daily
     allow:
       - dependency-type: direct
+    ignore:
+      # @astrojs/check supports TypeScript 5 and 6 only, so 7 fails `npm ci`
+      # and with it every deploy. Remove this once it supports 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
