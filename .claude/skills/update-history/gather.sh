@@ -8,7 +8,10 @@ set -euo pipefail
 repo=gesslar/mdv
 history=$(cd "$(dirname "$0")/../../.." && pwd)/src/content/history
 
-mapfile -t tags < <(gh release list -R "$repo" -L 1000 --exclude-drafts --exclude-pre-releases \
+tags=()
+while IFS= read -r tag; do
+  tags+=("$tag")
+done < <(gh release list -R "$repo" -L 1000 --exclude-drafts --exclude-pre-releases \
   --json tagName -q '.[].tagName' | sort -V)
 ((${#tags[@]})) || { echo "No releases found in $repo" >&2; exit 1; }
 
@@ -41,7 +44,7 @@ for tag in "${tags[@]}"; do
   fi
 
   # Review bots append their own summaries to the descriptions; leave those out.
-  for number in $(jq -r '.body' <<<"$release" | { grep -oP '/pull/\K\d+' || true; } | sort -nu); do
+  for number in $(jq -r '[.body | scan("/pull/([0-9]+)")[0] | tonumber] | unique[]' <<<"$release"); do
     printf '\n== Pull request %s: ' "$number"
     gh pr view "$number" -R "$repo" --json title,body -q '.title + "\n" + .body' |
       tr -d '\r' | sed '/<!-- greptile_/,$d' | cat -s
