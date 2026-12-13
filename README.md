@@ -18,5 +18,8 @@ release during development, restart the dev server.
 everyone else sees the Linux one. The `retake-shots` skill in `.claude/skills/`
 retakes them.
 
+`src/content/history/` holds one file per mdv release for the History page. The
+`update-history` skill writes the missing ones.
+
 Pushing to `main` builds and deploys the site. It also redeploys daily, to
 follow mdv's releases.

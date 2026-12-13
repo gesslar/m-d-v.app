@@ -1,5 +1,6 @@
 import {defineCollection} from "astro:content"
 import {z} from "astro/zod"
+import {glob} from "astro/loaders"
 import type {Loader, LoaderContext} from "astro/loaders"
 import {THEME_IDS, assetUrl, latestTag, repoFile} from "./lib/mdv"
 
@@ -59,4 +60,17 @@ const themes = defineCollection({
   }),
 })
 
-export const collections = {release, themes}
+/** What changed in each mdv release. The update-history skill writes these. */
+const history = defineCollection({
+  loader: glob({
+    base: "./src/content/history",
+    pattern: "*.md",
+    generateId: ({entry}) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.object({
+    date: z.date(),
+    summary: z.string(),
+  }),
+})
+
+export const collections = {release, themes, history}

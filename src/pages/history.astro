@@ -1,0 +1,68 @@
+---
+import {getCollection, render} from "astro:content"
+import Page from "../layouts/Page.astro"
+import {REPO} from "../lib/mdv"
+
+const entries = (await getCollection("history"))
+  .sort((a, b) => b.id.localeCompare(a.id, "en", {numeric: true}))
+
+const releases = await Promise.all(entries.map(async entry => ({
+  version: entry.id,
+  ...entry.data,
+  hasDetails: Boolean(entry.body?.trim()),
+  Content: (await render(entry)).Content,
+})))
+
+const longDate = new Intl.DateTimeFormat("en-CA", {dateStyle: "long", timeZone: "UTC"})
+---
+<Page
+  title="The history of mdv"
+  description="What changed in each release of mdv, the free desktop Markdown viewer, from the newest version back to the first."
+>
+  <div class="wrap">
+    <div class="intro">
+      <h1>History</h1>
+      <p class="lead">What changed in each release of mdv, newest first.</p>
+    </div>
+
+    {releases.map(({version, date, summary, hasDetails, Content}) => (
+      <section id={`v${version}`}>
+        <div>
+          <h2>{version}</h2>
+          <time datetime={date.toISOString().slice(0, 10)}>{longDate.format(date)}</time>
+        </div>
+        <div class="changes">
+          <p class="summary">{summary}</p>
+          {hasDetails && <Content />}
+        </div>
+      </section>
+    ))}
+
+    <p class="more">For every change in detail, see the <a href={`${REPO}/releases`}>releases page</a> on GitHub.</p>
+  </div>
+</Page>
+
+<style>
+  .intro { padding-block: clamp(1.5rem, 5vw, 4rem) 1.5rem; max-width: 46rem; }
+
+  section {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-block: 2rem;
+    border-bottom: 1px dotted var(--table-border);
+  }
+
+  .changes { min-width: 0; max-width: 46rem; }
+
+  .summary { margin: 0.35rem 0 0; font-size: 1.25rem; line-height: 1.5; }
+
+  .changes :global(ul) { margin: 1rem 0 0; padding-left: 1.4em; max-width: 65ch; }
+
+  .changes :global(li) { margin-block: 0.5em; padding-left: 0.25em; }
+
+  .more { margin-top: 2.5rem; }
+
+  @media (min-width: 48rem) {
+    section { grid-template-columns: 12rem 1fr; }
+  }
+</style>
