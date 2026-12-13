@@ -68,8 +68,10 @@ build tools in mdv's `DEVELOPMENT.md`. The machine running `windows.sh` needs
 ## Good to know
 
 - Linux shots are the release's own rpm. Windows shots are the same release
-  built from source, because an app can't open a window over SSH. The frame and
-  fonts are the real Windows ones.
+  built from source, because an app can't open a window over SSH. The fonts are
+  the real Windows ones, and the accent colour is Windows' default blue.
+- Since 2.8.0 the system draws mdv's title bar, so neither script captures it.
+  The shots start at the menu bar.
 - Windows shots use mdv's default fonts, so leave those unset. Linux shots use
   Comfortaa for prose, because the default there depends on the distribution.
   Both set the prose size to 12.
