@@ -73,7 +73,7 @@ CONF
       win=$(xdotool search --onlyvisible --name mdv | tail -1)
       xdotool windowmove $win 0 0 windowsize $win $w $h; sleep .5
       xdotool getwindowgeometry $win | grep -q "Geometry: ${w}x$h\$"
-      xdotool windowfocus $win; xdotool mousemove 5 5
+      xdotool windowfocus $win; xdotool mousemove $((w / 2)) $((h - 10))
       for step; do
         case $step in
           @*) at=${step#@}; xdotool mousemove ${at%,*} ${at#*,} click 1;;
@@ -92,7 +92,7 @@ for t in blackboard:dark corporate:dark bubblegum-goth:dark whiteboard:light sky
   theme=${t%:*} mode=${t#*:}
   shot wide-$theme $theme $mode 1800 1330 false
   # Close packing.md, split, reopen it on the right, and hide its outline.
-  shot split-$theme $theme $mode 2400 1230 true ctrl+w ctrl+backslash ctrl+shift+t @1548,160
+  shot split-$theme $theme $mode 2400 1230 true ctrl+w ctrl+backslash ctrl+t @1548,156
 done
 
 montage "$out"/linux/{wide,split}-*.png -tile 3x4 -geometry 640x+6+6 "$out/linux.png"

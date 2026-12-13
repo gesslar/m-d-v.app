@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QEventLoop>
 #include <QIcon>
+#include <QPalette>
 #include <QPixmap>
 #include <QSettings>
 #include <QStyleHints>
@@ -33,6 +34,10 @@ int main(int argc, char **argv) {
   const QString theme = app.arguments().value(1);
   const bool dark = QStringList{"blackboard", "corporate", "bubblegum-goth"}.contains(theme);
   app.styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+  // Windows' default accent, whatever the machine's own is.
+  QPalette palette;
+  for(const auto role : {QPalette::Highlight, QPalette::Accent}) palette.setColor(role, QColor("#0078d4"));
+  app.setPalette(palette);
 
   bool ok = true;
   for(const bool split : {false, true}) {
