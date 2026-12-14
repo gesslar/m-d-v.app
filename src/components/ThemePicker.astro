@@ -1,16 +1,18 @@
 ---
+/** Match system, then the dark themes, then each one's light partner below it. */
 import {getEntry} from "astro:content"
 import {THEME_IDS} from "../lib/mdv"
 
 const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("themes", id))!))
+const rows = ["dark", "light"].flatMap(type => themes.filter(theme => theme.data.type === type))
 ---
 <fieldset class="picker" data-theme-picker>
   <legend>Theme</legend>
-  <label>
+  <label class="system">
     <input type="radio" name="theme" value="" checked />
     <span class="chip"><span class="swatch auto"></span>Match system</span>
   </label>
-  {themes.map(({id, data: {name, colors}}) => (
+  {rows.map(({id, data: {name, colors}}) => (
     <label>
       <input type="radio" name="theme" value={id} />
       <span class="chip">
@@ -26,9 +28,20 @@ const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("them
     border: 0;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template: repeat(4, auto) / repeat(2, minmax(0, max-content));
+    grid-auto-flow: column;
     gap: 0.5rem;
+  }
+
+  .system { grid-area: 1 / 1 / auto / -1; justify-self: start; }
+
+  /* Partners sit side by side on a phone, and one above the other from here up. */
+  @media (min-width: 36rem) {
+    .picker {
+      grid-template: auto / repeat(3, max-content);
+      grid-auto-flow: row;
+    }
   }
 
   /* Only useful with JavaScript, so it stays hidden without it. */
@@ -82,6 +95,7 @@ const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("them
   }
 
   .swatch {
+    flex: none;
     width: 1.25rem;
     height: 1.25rem;
     border-radius: 50%;
