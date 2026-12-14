@@ -8,10 +8,13 @@ const {code} = Astro.props
 <div class="command">
   <pre tabindex="0"><code>{code}</code></pre>
   <button type="button" data-copy={code} aria-label="Copy command">Copy</button>
+  {/* The button's label is fixed, so this tells screen readers how it went. */}
+  <span class="status" role="status"></span>
 </div>
 
 <style>
   .command {
+    position: relative;
     display: flex;
     align-items: start;
     background: var(--code-background);
@@ -43,6 +46,14 @@ const {code} = Astro.props
 
   button:hover { background: var(--code-inline-background); }
 
+  .status {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   @media (scripting: none) {
     button { display: none; }
   }
@@ -50,15 +61,27 @@ const {code} = Astro.props
 
 <script>
   for(const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const status = button.parentElement!.querySelector("[role=status]")!
+    let reset: ReturnType<typeof setTimeout> | undefined
+
     button.addEventListener("click", async() => {
+      clearTimeout(reset)
+      status.textContent = ""
+
       try {
         await navigator.clipboard.writeText(button.dataset.copy!)
         button.textContent = "Copied"
+        status.textContent = "Copied"
       } catch {
         button.textContent = "Failed"
+        status.textContent = "Couldn't copy"
       }
 
-      setTimeout(() => button.textContent = "Copy", 2000)
+      clearTimeout(reset)
+      reset = setTimeout(() => {
+        button.textContent = "Copy"
+        status.textContent = ""
+      }, 2000)
     })
   }
 </script>
