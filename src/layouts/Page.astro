@@ -1,7 +1,5 @@
 ---
-import "@fontsource-variable/comfortaa"
-import "@fontsource-variable/atkinson-hyperlegible-next"
-import "@fontsource-variable/atkinson-hyperlegible-mono"
+import {Font} from "astro:assets"
 import "../styles/global.css"
 import ThemeStyles from "../components/ThemeStyles.astro"
 import {REPO} from "../lib/mdv"
@@ -31,6 +29,9 @@ const url = new URL(Astro.url.pathname, Astro.site)
     <meta property="og:image" content={new URL("/social-card.png", Astro.site)} />
     <meta property="og:image:alt" content="mdv, a fast, minimal desktop Markdown viewer" />
     <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--display" preload />
+    <Font cssVariable="--prose" preload />
+    <Font cssVariable="--mono" preload />
     <ThemeStyles />
   </head>
   <body>

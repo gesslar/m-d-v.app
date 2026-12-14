@@ -5,10 +5,6 @@
  * square code frames, a left bar on quotes.
  */
 :root {
-  --display: "Comfortaa Variable", "Comfortaa", system-ui, sans-serif;
-  --prose: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
-
   --astro-code-foreground: var(--text-foreground);
   --astro-code-background: var(--code-background);
   --astro-code-token-constant: var(--syntax-constant);
