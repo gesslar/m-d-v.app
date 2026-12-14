@@ -10,7 +10,7 @@ covers all six themes on both systems: 12 images for one view, 24 for both.
 
 | View    | Pixels      | Shows                                                                                    |
 | ------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `wide`  | 1800 × 1330 | `packing.md`, with `route.md` in a second tab                                            |
+| `wide`  | 1800 × 1330 | `packing.md`, with `route.md` in a second tab, green because the file was just updated   |
 | `split` | 2400 × 1230 | `route.md` with its outline and properties on the left, `packing.md` on the right |
 
 Files are named `src/assets/shots/<linux|windows>/<view>-<theme id>.png`.

@@ -4,6 +4,7 @@
 // One theme per process, because mdv caches the theme it loads.
 #include <QApplication>
 #include <QEventLoop>
+#include <QFile>
 #include <QIcon>
 #include <QPalette>
 #include <QPixmap>
@@ -18,6 +19,20 @@ static void wait(int ms) {
   QEventLoop loop;
   QTimer::singleShot(ms, &loop, &QEventLoop::quit);
   loop.exec();
+}
+
+// Adds a line to a file, and returns what was in it before.
+static QByteArray addLine(const QString &path) {
+  QFile file(path);
+  if(!file.open(QIODevice::ReadWrite)) return {};
+  const QByteArray before = file.readAll();
+  file.write("\nBring coins for the lockers.\n");
+  return before;
+}
+
+static void restore(const QString &path, const QByteArray &text) {
+  QFile file(path);
+  if(file.open(QIODevice::WriteOnly)) file.write(text);
 }
 
 int main(int argc, char **argv) {
@@ -62,9 +77,16 @@ int main(int argc, char **argv) {
     DocumentView *packing = w.openFile(dir + "packing.md");
     if(split && packing) packing->setOutlineVisible(false);
     wait(900);
+    // Change route.md behind packing.md, which turns its tab green.
+    QByteArray route;
+    if(!split) {
+      route = addLine(dir + "route.md");
+      wait(1500);
+    }
 
     const QString name = (split ? "split-" : "wide-") + theme + ".png";
     const QPixmap shot = w.grab();
+    if(!route.isEmpty()) restore(dir + "route.md", route);
     const bool saved = shot.save(dir + name);
     ok = ok && saved;
     printf("windows/%s %dx%d%s\n", qPrintable(name), shot.width(), shot.height(), saved ? "" : " NOT SAVED");
