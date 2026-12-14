@@ -101,9 +101,10 @@ const rows = ["dark", "light"].flatMap(type => themes.filter(theme => theme.data
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
     background: linear-gradient(135deg, var(--ink) 50%, var(--page) 50%);
+    background-origin: border-box;
   }
 
-  .auto { background: linear-gradient(135deg, #e1e1e1 50%, #0f0f0f 50%); }
+  .auto { --ink: #e1e1e1; --page: #0f0f0f; }
 </style>
 
 <script>
