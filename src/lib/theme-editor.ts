@@ -90,7 +90,7 @@ const BACKGROUNDS: Record<string, string> = {
 const PAIRS: Record<string, string[]> = {
   "text.foreground": ["text.background", "code.background"],
   "link.foreground": ["text.background", "blockquote.background", "table.header.background"],
-  "heading.foreground": ["text.background"],
+  "heading.foreground": ["text.background", "blockquote.background"],
   "blockquote.foreground": ["blockquote.background"],
   "table.header.foreground": ["table.header.background"],
   "code.foreground": ["code.inline.background"],
@@ -104,7 +104,7 @@ const channels = (rgb: string): RGB => [1, 3, 5].map(i => parseInt(rgb.slice(i, 
 function over(colour: Colour, under: RGB): RGB {
   const a = colour.alpha / 255
 
-  // Rounded like mdv's work/theme-contrast.py, so both report the same ratios.
+  // Rounded like mdv's scripts/theme-contrast.py, so both report the same ratios.
   return channels(colour.rgb).map((c, i) => Math.round(c * a + under[i] * (1 - a))) as RGB
 }
 
