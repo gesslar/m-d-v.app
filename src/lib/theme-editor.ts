@@ -17,6 +17,7 @@ const STORE = "theme-draft"
 const bases: Record<string, Theme> = JSON.parse(document.getElementById("theme-bases")!.textContent!)
 const BUNDLED = Object.keys(bases)
 const KEY_ORDER = Object.keys(bases[BUNDLED[0]].colors)
+const TOKENS = KEY_ORDER.filter(key => key.startsWith("syntax.") && !key.endsWith(".style"))
 
 const form = document.querySelector<HTMLFormElement>("[data-theme-editor]")!
 const preview = document.querySelector<HTMLElement>("[data-theme-preview]")!
@@ -162,17 +163,16 @@ function checkContrast() {
 function draw() {
   checkContrast()
 
-  for(const [key, value] of Object.entries(theme.colors)) {
+  for(const [key, value] of Object.entries(theme.colors))
+    if(!key.endsWith(".style")) preview.style.setProperty(`--${key.replaceAll(".", "-")}`, value)
+
+  // Every token, styled or not, so going back to Normal clears the old style.
+  for(const key of TOKENS) {
+    const style = theme.colors[`${key}.style`] ?? ""
     const name = `--${key.replaceAll(".", "-")}`
 
-    if(key.endsWith(".style")) {
-      const token = name.slice(0, -"-style".length)
-
-      preview.style.setProperty(`${token}-weight`, value.includes("bold") ? "bold" : "normal")
-      preview.style.setProperty(`${token}-slant`, value.includes("italic") ? "italic" : "normal")
-    } else {
-      preview.style.setProperty(name, value)
-    }
+    preview.style.setProperty(`${name}-weight`, style.includes("bold") ? "bold" : "normal")
+    preview.style.setProperty(`${name}-slant`, style.includes("italic") ? "italic" : "normal")
   }
 
   for(const [key, value] of Object.entries(theme.spacing ?? {}))
@@ -234,10 +234,21 @@ function showColour(row: HTMLElement, colour: Colour, except?: Element) {
   row.querySelector("[data-hex]")!.removeAttribute("aria-invalid")
 }
 
+/** Switch to another theme. If it can't be shown, the old one comes back. */
 function load(next: Theme) {
-  theme = complete(next)
-  edited = false
-  fill()
+  const previous = theme
+
+  try {
+    theme = complete(next)
+    fill()
+    edited = false
+  } catch(error) {
+    if(!previous) throw error
+
+    theme = previous
+    fill()
+    throw error
+  }
 }
 
 /* Wiring */
@@ -395,6 +406,13 @@ async function open(file: File) {
     if(data.type !== "dark" && data.type !== "light")
       throw new Error("Its \"type\" must be \"dark\" or \"light\".")
 
+    for(const section of ["colors", "spacing", "weights"]) {
+      const values = data[section] ?? {}
+
+      if(typeof values !== "object" || Object.values(values).some(value => typeof value !== "string"))
+        throw new Error(`Everything in its "${section}" section must be text in quotes.`)
+    }
+
     load({...data, name: String(data.name ?? file.name.replace(/\..*$/, ""))})
   } catch(error) {
     alert(`That file isn't a theme mdv can read. ${error instanceof Error ? error.message : ""}`)
@@ -426,5 +444,14 @@ try {
   // Nothing saved, or storage is blocked.
 }
 
-load(draft?.colors ? draft : {...clone(bases[BUNDLED[0]]), name: "My dark theme"})
-edited = Boolean(draft)
+const fresh = () => load({...clone(bases[BUNDLED[0]]), name: "My dark theme"})
+
+try {
+  if(!draft?.colors) throw new Error("No draft")
+
+  load(draft)
+  edited = true
+} catch {
+  // A draft this page can't show is set aside, not left to break it.
+  fresh()
+}
