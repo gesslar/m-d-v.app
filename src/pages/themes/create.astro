@@ -1,0 +1,444 @@
+---
+/**
+ * Make a theme in the browser: start from a bundled theme or your own file,
+ * change it with a live preview, and download a file mdv can import.
+ */
+import {getEntry} from "astro:content"
+import Page from "../../layouts/Page.astro"
+import {THEME_IDS} from "../../lib/mdv"
+
+/* THEME_IDS starts with the default dark theme, which the editor opens with. */
+const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("themes", id))!))
+/* The raw files, since the collection's schema keeps only the colours. */
+const json = JSON.stringify(Object.fromEntries(themes.map(({id, body}) => [id, JSON.parse(body!)]))).replaceAll("<", "\\u003c")
+
+type Row = [key: string, label: string]
+
+const groups: {title: string, rows: Row[]}[] = [
+  {title: "Page", rows: [
+    ["text.background", "Page"],
+    ["text.foreground", "Body text"],
+    ["link.foreground", "Links"],
+    ["hr.foreground", "Horizontal rule"],
+  ]},
+  {title: "Headings", rows: [
+    ["heading.foreground", "Heading text"],
+    ["heading.border", "Line under the first heading"],
+  ]},
+  {title: "Code", rows: [
+    ["code.foreground", "Inline code text"],
+    ["code.inline.background", "Behind inline code"],
+    ["code.inline.outline", "Inline code outline"],
+    ["code.background", "Behind code blocks"],
+    ["code.border", "Code block border"],
+  ]},
+  {title: "Quotes", rows: [
+    ["blockquote.foreground", "Quote text"],
+    ["blockquote.background", "Behind quotes"],
+    ["blockquote.border", "The bar beside a quote"],
+  ]},
+  {title: "Tables", rows: [
+    ["table.header.foreground", "Header text and its line"],
+    ["table.header.background", "Behind the header row"],
+    ["table.border", "Lines between rows"],
+  ]},
+  {title: "Highlighted code", rows: [
+    ["syntax.keyword", "Keywords and imports"],
+    ["syntax.function", "Function names"],
+    ["syntax.type", "Types and classes"],
+    ["syntax.variable", "Variables"],
+    ["syntax.constant", "Constants"],
+    ["syntax.string", "Strings"],
+    ["syntax.number", "Numbers"],
+    ["syntax.operator", "Operators"],
+    ["syntax.comment", "Comments"],
+    ["syntax.regex", "Regular expressions"],
+    ["syntax.error", "Errors"],
+    ["syntax.warning", "Warnings"],
+    ["syntax.alert", "TODO and FIXME in comments"],
+  ]},
+]
+
+const spacing: Row[] = [
+  ["paragraph", "Between paragraphs"],
+  ["heading", "Above headings"],
+  ["list.indent", "List indent"],
+  ["table.cell", "Inside table cells"],
+  ["block.pad", "Inside code blocks and quotes"],
+  ["block.indent", "Code block and quote indent"],
+]
+
+const field = (key: string) => key.replaceAll(".", "-")
+
+/* Rows that show a contrast check, besides every syntax colour. theme-editor.ts
+ * says which backgrounds each is measured against. */
+const contrasted = [
+  "text.foreground", "link.foreground", "heading.foreground",
+  "blockquote.foreground", "table.header.foreground", "code.foreground",
+]
+
+/* The code sample, as [token, text] pieces; a null token is plain text. */
+type Piece = [string | null, string]
+
+const code: Piece[] = [
+  ["comment", "// "], ["alert", "TODO"], ["comment", ": cache the parsed theme\n"],
+  ["keyword", "import"], [null, " {"], ["function", "readFile"], [null, "} "], ["keyword", "from"], [null, " "], ["string", "\"node:fs/promises\""], [null, "\n\n"],
+  ["keyword", "const"], [null, " "], ["constant", "LIMIT"], [null, " "], ["operator", "="], [null, " "], ["number", "0x40"], [null, "\n"],
+  ["keyword", "let"], [null, " "], ["variable", "scale"], [null, " "], ["operator", "="], [null, " "], ["number", "1.5"], [null, "\n\n"],
+  ["keyword", "export async function"], [null, " "], ["function", "load"], [null, "("], ["variable", "path"], ["operator", ":"], [null, " "], ["type", "string"], [null, ") {\n"],
+  [null, "  "], ["keyword", "const"], [null, " "], ["variable", "text"], [null, " "], ["operator", "="], [null, " "], ["keyword", "await"], [null, " "], ["function", "readFile"], [null, "("], ["variable", "path"], [null, ", "], ["string", "\"utf8\""], [null, ")\n"],
+  [null, "  "], ["keyword", "return"], [null, " "], ["regex", "/^\\s*\\{/"], [null, "."], ["function", "test"], [null, "("], ["variable", "text"], [null, ") "], ["operator", "?"], [null, " "], ["type", "JSON"], [null, "."], ["function", "parse"], [null, "("], ["variable", "text"], [null, ") "], ["operator", ":"], [null, " "], ["constant", "null"], [null, "\n}"],
+]
+
+const tokens = groups.at(-1)!.rows.map(([key]) => key.slice("syntax.".length))
+const tokenStyle = (token: string) =>
+  `color:var(--syntax-${token});font-weight:var(--syntax-${token}-weight,normal);font-style:var(--syntax-${token}-slant,normal)`
+---
+<Page
+  title="Make an mdv theme"
+  description="Make your own theme for mdv in the browser. Start from a bundled theme or your own file, see every change as you make it, and download a file mdv can import."
+>
+  <div class="wrap intro">
+    <h1>Make a theme</h1>
+    <p class="lead">Start from one of mdv's themes or one of your own, change the colours, and watch the preview follow along. When you like it, download it and import it into mdv.</p>
+    <noscript><p>The theme maker needs JavaScript. You can still <a href="/themes/">download a starting point</a> and edit it in a text editor.</p></noscript>
+  </div>
+
+  <div class="wrap maker">
+    <form data-theme-editor>
+      <fieldset class="start">
+        <legend>Start from</legend>
+        <select name="base" aria-label="Start from one of mdv's themes">
+          <option value="">One of mdv's themes…</option>
+          {themes.map(({id, data: {name, type}}) => <option value={id}>{name} ({type})</option>)}
+        </select>
+        <label class="button">
+          <input type="file" accept=".json,application/json" data-open />
+          Open a theme file…
+        </label>
+        <p class="hint">Or drop a <code>.content.json</code> file anywhere on the page. Your work is kept in this browser until you start again.</p>
+      </fieldset>
+
+      <fieldset class="about">
+        <legend>Your theme</legend>
+        <label class="name">Name <input name="name" autocomplete="off" required /></label>
+        <span class="types" role="radiogroup" aria-label="Type">
+          <label><input type="radio" name="type" value="dark" /> Dark</label>
+          <label><input type="radio" name="type" value="light" /> Light</label>
+        </span>
+        <p class="hint" data-file-name aria-live="polite"></p>
+      </fieldset>
+
+      <p class="hint intro-contrast">Text colours show how easy they are to read on what's behind them. ✓ means at least 4.5:1, the WCAG AA mark.</p>
+
+      {groups.map(({title, rows}) => (
+        <details open>
+          <summary>{title}</summary>
+          {rows.map(([key, label]) => {
+            const syntax = key.startsWith("syntax.")
+            const solid = syntax || key === "text.background"
+
+            return (
+              <div class="row" data-key={key}>
+                <label class="what" for={`hex-${field(key)}`}>{label} <code>{key}</code></label>
+                <span class="controls">
+                  <input type="color" data-picker aria-label={`${label}: colour`} />
+                  <input id={`hex-${field(key)}`} class="hex" data-hex spellcheck="false" autocomplete="off" maxlength="9" />
+                  {syntax ? (
+                    <select data-style aria-label={`${label}: style`}>
+                      <option value="">Normal</option>
+                      <option value="bold">Bold</option>
+                      <option value="italic">Italic</option>
+                      <option value="bold italic">Bold italic</option>
+                    </select>
+                  ) : solid ? (
+                    <span class="solid">Always solid</span>
+                  ) : (
+                    <>
+                      <input type="range" min="0" max="100" step="1" data-slider aria-label={`${label}: opacity`} />
+                      <span class="percent">
+                        <input type="number" min="0" max="100" step="1" inputmode="numeric" data-percent aria-label={`${label}: opacity, in percent`} />%
+                      </span>
+                    </>
+                  )}
+                </span>
+                {(syntax || contrasted.includes(key)) && <span class="contrast" data-contrast aria-live="polite"></span>}
+              </div>
+            )
+          })}
+        </details>
+      ))}
+
+      <details>
+        <summary>Spacing and weight</summary>
+        <div class="row">
+          <label class="what" for="weight">Heading weight <code>weights.heading</code></label>
+          <span class="controls"><input id="weight" name="weight" type="number" min="100" max="900" step="50" /></span>
+        </div>
+        {spacing.map(([key, label]) => (
+          <div class="row">
+            <label class="what" for={`space-${field(key)}`}>{label} <code>spacing.{key}</code></label>
+            <span class="controls"><input id={`space-${field(key)}`} class="hex" data-spacing={key} spellcheck="false" autocomplete="off" /></span>
+          </div>
+        ))}
+        <p class="hint">Any CSS length, such as <code>1em</code> or <code>12px</code>.</p>
+      </details>
+
+      <div class="save">
+        <button type="button" data-download>Download theme</button>
+        <p class="hint">Then in mdv, open <strong>File → Preferences</strong> and choose <strong>Import</strong>.</p>
+      </div>
+    </form>
+
+    <div class="preview" data-theme-preview aria-label="Preview" role="region">
+      <h1>Field notes</h1>
+      <p>Markdown in your own colours. Here is a <a href="#main" tabindex="-1">link</a>, some <code>inline code</code>, and a list:</p>
+      <ul>
+        <li>Headings, quotes and tables</li>
+        <li>Code, highlighted token by token</li>
+      </ul>
+      <h2>A quote</h2>
+      <blockquote><p>The best theme is the one you stop noticing.</p></blockquote>
+      <h2>Some code</h2>
+      <pre><code>{code.map(([token, text]) => token ? <span style={tokenStyle(token)}>{text}</span> : text)}</code></pre>
+      <p class="tokens">{tokens.map(token => <span style={tokenStyle(token)}>{token}</span>)}</p>
+      <h3>A table</h3>
+      <table>
+        <thead><tr><th>Theme</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>Blackboard</td><td>dark</td></tr>
+          <tr><td>Whiteboard</td><td>light</td></tr>
+        </tbody>
+      </table>
+      <hr />
+      <p>That's everything a theme colours.</p>
+    </div>
+  </div>
+
+  <div class="drop" aria-hidden="true">Drop the theme to open it</div>
+
+  <script type="application/json" id="theme-bases" set:html={json}></script>
+</Page>
+
+<style>
+  .intro { padding-block: clamp(1.5rem, 5vw, 4rem) 2.5rem; max-width: 46rem; }
+
+  .maker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  /* On a phone the preview comes first, so the colours being changed are in view. */
+  .preview { order: -1; }
+
+  @media (min-width: 64rem) {
+    .maker { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
+
+    .preview {
+      order: 0;
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+    }
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font: 600 1.125rem var(--display);
+    color: var(--heading-foreground);
+  }
+
+  input, select, button { font: inherit; color: inherit; }
+
+  select, .name input, .hex, .button, button, [data-percent], #weight {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--code-inline-background);
+    border: 1px solid color-mix(in srgb, var(--text-foreground) 28%, transparent);
+    border-radius: 4px;
+  }
+
+  select option { background: var(--text-background); }
+
+  .button, button { cursor: pointer; display: inline-flex; align-items: center; }
+
+  .button:hover, button:hover:not(:disabled) { border-color: var(--heading-foreground); }
+
+  .button:focus-within { outline: 2px solid var(--link-foreground); outline-offset: 2px; }
+
+  .button input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .name { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 14rem; }
+
+  .name input { flex: 1; min-width: 0; }
+
+  .types { display: flex; gap: 1rem; }
+
+  .hint { margin: 0; flex-basis: 100%; font-size: 0.9375rem; opacity: 0.85; }
+
+  .hint.warn { color: var(--syntax-warning); opacity: 1; }
+
+  details { border-top: 1px solid var(--heading-border); padding-block: 0.6rem; }
+
+  summary {
+    cursor: pointer;
+    padding-block: 0.4rem;
+    font: 600 1.125rem var(--display);
+    color: var(--heading-foreground);
+  }
+
+  .row { padding-block: 0.55rem; }
+
+  .what { display: block; margin-bottom: 0.35rem; }
+
+  .what code { font-size: 0.8125rem; margin-left: 0.3rem; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 2.5rem 7.5rem minmax(4rem, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  [type="color"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--text-foreground) 28%, transparent);
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .hex { font-family: var(--mono); font-size: 0.9375rem; width: 100%; }
+
+  .hex[aria-invalid="true"] { border-color: var(--syntax-error); }
+
+  [type="range"] { width: 100%; accent-color: var(--heading-foreground); }
+
+  .percent { display: flex; align-items: center; gap: 0.25rem; }
+
+  [data-percent] { width: 4.25rem; }
+
+  .solid, [data-style] { grid-column: span 2; }
+
+  .solid { font-size: 0.875rem; opacity: 0.7; }
+
+  /* Spacing and weight rows hold one box, not a colour's four controls. */
+  .controls:has(> :only-child) { display: flex; }
+
+  #weight, [data-spacing] { width: 7.5rem; }
+
+  .contrast {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  /* The checks are drawn by theme-editor.ts, outside Astro's scoping. The
+   * themes have no success or error colours, so these are fixed: each pair
+   * is 5:1 or better on every bundled theme's page. */
+  .contrast :global(.pass) { color: light-dark(#146c2e, #7ed492); }
+
+  .contrast :global(.fail) { color: light-dark(#b3261e, #ff8a80); font-weight: 650; }
+
+  .contrast :global(code) { font-size: 0.8125rem; font-weight: 400; }
+
+  .intro-contrast { margin-bottom: 1.25rem; }
+
+  .save { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .save button { font-weight: 650; border-color: var(--heading-foreground); }
+
+  /* The preview is drawn as mdv draws a document, in the theme being made. */
+  .preview {
+    background: var(--text-background);
+    color: var(--text-foreground);
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 6px;
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .preview :is(h1, h2, h3) {
+    font-family: var(--prose);
+    font-weight: var(--heading-weight);
+    margin-top: var(--space-heading);
+  }
+
+  .preview h1 { margin-top: 0; font-size: 2.25rem; }
+
+  .preview h2 { font-size: 1.625rem; }
+
+  .preview h3 { font-size: 1.3rem; }
+
+  .preview a { color: var(--link-foreground); text-decoration-color: currentColor; }
+
+  .preview :is(p, ul, blockquote) { margin-block: var(--space-paragraph); }
+
+  .preview ul { padding-left: var(--space-list-indent); }
+
+  .preview :is(pre, blockquote) {
+    padding: var(--space-block-pad);
+    margin-inline: var(--space-block-indent);
+  }
+
+  .preview blockquote p { margin: 0; }
+
+  .preview :is(th, td) { padding: calc(var(--space-table-cell) / 2) var(--space-table-cell); }
+
+  .preview hr { border: 0; border-top: 1px solid var(--hr-foreground); margin-block: 1.5em; }
+
+  .tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .drop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    place-items: center;
+    font: 600 1.5rem var(--display);
+    color: var(--heading-foreground);
+    background: color-mix(in srgb, var(--text-background) 85%, transparent);
+    border: 3px dashed var(--heading-foreground);
+    pointer-events: none;
+  }
+
+  :global(.dragging) .drop { display: grid; }
+
+  @media (scripting: none) {
+    .maker { display: none; }
+  }
+</style>
+
+<script>
+  import "../../lib/theme-editor"
+</script>
