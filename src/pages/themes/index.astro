@@ -24,6 +24,7 @@ const colors = [
     <div class="intro">
       <h1>Make it yours</h1>
       <p class="lead">mdv comes with six themes, three dark and three light. Change your mind as often as you like: every open document changes with you.</p>
+      <p class="actions"><a class="button" href="/themes/create/">Make your own theme</a> <span>in your browser, no editing by hand</span></p>
     </div>
     <ThemeGallery />
   </div>
@@ -42,7 +43,8 @@ const colors = [
   <section class="wrap pair own">
     <div>
       <h2>Make your own theme</h2>
-      <p>A theme is a small JSON file of colours and spacing. <a href="/themes/create/">Make one in your browser</a>, with a preview that follows every change, or edit the file by hand:</p>
+      <p>A theme is a small file of colours and spacing. The easiest way to make one is the <a href="/themes/create/">theme maker</a>: start from any of mdv's themes, change the colours while a preview follows along, and check that your text is easy to read. Then download it and import it into mdv.</p>
+      <p>Or edit the file by hand:</p>
       <ol>
         <li>
           Download a starting point:{" "}
@@ -76,6 +78,26 @@ const colors = [
   .intro { padding-block: clamp(1.5rem, 5vw, 4rem) 2.5rem; max-width: 46rem; }
 
   section { margin-top: clamp(4.5rem, 9vw, 7rem); }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  /* Matches the home page's Download button. */
+  .button {
+    padding: 0.8rem 1.4rem;
+    border-radius: 4px;
+    background: light-dark(color-mix(in srgb, var(--heading-foreground) 78%, black), var(--heading-foreground));
+    color: light-dark(white, #0f0f0f);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .button:hover { background: color-mix(in srgb, var(--heading-foreground) 85%, var(--text-foreground)); }
 
   ol { padding-left: 1.4em; max-width: 60ch; }
 
