@@ -5,7 +5,7 @@ import {Image} from "astro:assets"
 import {THEME_IDS} from "../lib/mdv"
 
 const files = import.meta.glob<ImageMetadata>("../assets/shots/*/wide-*.png", {eager: true, import: "default"})
-const pairs = [0, 2, 4].map(i => [THEME_IDS[i], THEME_IDS[i + 1]])
+const pairs = THEME_IDS.flatMap((id, i) => i % 2 ? [] : [[id, THEME_IDS[i + 1]]])
 ---
 <div class="daynight" role="img" aria-label="The same document in mdv, half in a light theme and half in a dark one">
   {["linux", "windows"].map(os => (

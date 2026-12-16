@@ -9,6 +9,8 @@ const RAW = "https://raw.githubusercontent.com/gesslar/mdv"
 
 /** The bundled themes, as dark/light pairs. The first pair is the default. */
 export const THEME_IDS = [
+  "tuxedo",
+  "suit-and-tie",
   "blackboard",
   "whiteboard",
   "bubblegum-goth",
@@ -17,8 +19,8 @@ export const THEME_IDS = [
   "sky-diving",
 ] as const
 
-export const DEFAULT_DARK = "blackboard"
-export const DEFAULT_LIGHT = "whiteboard"
+export const DEFAULT_DARK = "tuxedo"
+export const DEFAULT_LIGHT = "suit-and-tie"
 
 /** e.g. "v2.5.9", read from where /releases/latest redirects. */
 export async function latestTag(): Promise<string> {

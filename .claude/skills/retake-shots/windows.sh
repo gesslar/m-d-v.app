@@ -1,5 +1,5 @@
 #!/bin/bash
-# Take the Windows screenshots: both views, all six themes.
+# Take the Windows screenshots: both views, all eight themes.
 #
 #   WIN_HOST=user@host [WIN_KEY=~/.ssh/key] windows.sh OUT [TAG]
 #
@@ -48,7 +48,7 @@ ninja -t commands mdv.exe | grep -- '-o mdv.exe' | tail -1 | tr '\\' '/' | sed '
   s#-o mdv.exe -Wl,--out-implib,libmdv.dll.a#-o C:/notes/siteshots.exe#' > /c/notes/link.rsp
 run c++ @C:/notes/link.rsp
 cd /c/notes
-for theme in blackboard corporate bubblegum-goth whiteboard sky-diving cherry-adjacent; do
+for theme in tuxedo suit-and-tie blackboard corporate bubblegum-goth whiteboard sky-diving cherry-adjacent; do
   QT_SCALE_FACTOR=2 timeout 60 ./siteshots.exe $theme 2>/dev/null </dev/null
 done
 REMOTE
@@ -57,5 +57,5 @@ scp -q "${ssh_options[@]}" "$WIN_HOST:C:/notes/*-*.png" "$raw/"
 for f in "$raw"/*.png; do
   magick "$f" -alpha off -strip -define png:compression-level=9 "$out/windows/$(basename "$f")"
 done
-montage "$out"/windows/{wide,split}-*.png -tile 3x4 -geometry 640x+6+6 "$out/windows.png"
+montage "$out"/windows/{wide,split}-*.png -tile 4x4 -geometry 640x+6+6 "$out/windows.png"
 echo "Contact sheet: $out/windows.png"
