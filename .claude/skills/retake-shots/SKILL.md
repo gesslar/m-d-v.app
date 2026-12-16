@@ -1,12 +1,12 @@
 ---
 name: retake-shots
-description: Retake the mdv screenshots in src/assets/shots, for Linux and Windows in all six themes. Use when an mdv release changes how the app looks, when a screenshot should show a new feature, or when a bundled theme is added or changed.
+description: Retake the mdv screenshots in src/assets/shots, for Linux and Windows in all eight themes. Use when an mdv release changes how the app looks, when a screenshot should show a new feature, or when a bundled theme is added or changed.
 ---
 
 # Retake the mdv screenshots
 
 The site shows mdv in the visitor's theme and on their system, so a retake
-covers all six themes on both systems: 12 images for one view, 24 for both.
+covers all eight themes on both systems: 16 images for one view, 32 for both.
 
 | View    | Pixels      | Shows                                                                                    |
 | ------- | ----------- | ---------------------------------------------------------------------------------------- |

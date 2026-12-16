@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
 
   const QString dir = "C:/notes/";
   const QString theme = app.arguments().value(1);
-  const bool dark = QStringList{"blackboard", "corporate", "bubblegum-goth"}.contains(theme);
+  const bool dark = QStringList{"tuxedo", "blackboard", "corporate", "bubblegum-goth"}.contains(theme);
   app.styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
   // Windows' default accent, whatever the machine's own is.
   QPalette palette;
@@ -59,6 +59,7 @@ int main(int argc, char **argv) {
     {
       QSettings s;
       s.clear();
+      s.setValue("theme/followSystem", false);
       s.setValue("theme/content", theme);
       s.setValue("fonts/prose.size", 12);
       s.setValue("outline/showByDefault", split);

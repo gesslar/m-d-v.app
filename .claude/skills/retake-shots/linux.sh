@@ -1,5 +1,5 @@
 #!/bin/bash
-# Take the Linux screenshots: both views, all six themes.
+# Take the Linux screenshots: both views, all eight themes.
 #
 #   linux.sh OUT [TAG]
 #
@@ -46,6 +46,7 @@ shot() {
   cp /usr/share/color-schemes/$scheme.colors "$work/home/.config/kdeglobals"
   cat > "$work/home/.config/gesslar/mdv.conf" <<CONF
 [theme]
+followSystem=false
 content=$theme
 [fonts]
 prose=Comfortaa
@@ -90,7 +91,7 @@ CONF
   echo "linux/$name.png"
 }
 
-for t in blackboard:dark corporate:dark bubblegum-goth:dark whiteboard:light sky-diving:light cherry-adjacent:light; do
+for t in tuxedo:dark suit-and-tie:light blackboard:dark corporate:dark bubblegum-goth:dark whiteboard:light sky-diving:light cherry-adjacent:light; do
   theme=${t%:*} mode=${t#*:}
   # Change route.md behind packing.md, which turns its tab green.
   shot wide-$theme $theme $mode 1800 1330 false +route.md
@@ -98,5 +99,5 @@ for t in blackboard:dark corporate:dark bubblegum-goth:dark whiteboard:light sky
   shot split-$theme $theme $mode 2400 1230 true ctrl+w ctrl+backslash ctrl+t @1548,156
 done
 
-montage "$out"/linux/{wide,split}-*.png -tile 3x4 -geometry 640x+6+6 "$out/linux.png"
+montage "$out"/linux/{wide,split}-*.png -tile 4x4 -geometry 640x+6+6 "$out/linux.png"
 echo "Contact sheet: $out/linux.png"
