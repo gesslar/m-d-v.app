@@ -39,6 +39,17 @@ const themes = await Promise.all(THEME_IDS.map(async id => (await getEntry("them
     gap: 2rem 1.75rem;
   }
 
+  /* Four across: each dark theme with its light partner below it. */
+  @media (min-width: 64rem) {
+    fieldset {
+      grid-template: repeat(2, auto) auto / repeat(4, minmax(0, 1fr));
+      grid-auto-flow: column;
+      column-gap: 1.5rem;
+    }
+
+    .system { grid-row: 3; }
+  }
+
   legend { padding: 0; margin-bottom: 1.25rem; }
 
   label { position: relative; cursor: pointer; }
